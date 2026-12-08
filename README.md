@@ -4,34 +4,24 @@
 <p align="center">The five daily prayer times, from coordinates alone</p>
 
 <p align="center">
-  <a href="https://crates.io/crates/hya-engine"><img alt="crates.io: hya-engine" src="https://img.shields.io/crates/v/hya-engine.svg"></a>
-  <a href="https://www.npmjs.com/package/@raaqimorg/hya"><img alt="npm: @raaqimorg/hya" src="https://img.shields.io/npm/v/@raaqimorg/hya.svg"></a>
-  <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-blue.svg"></a>
-  <img alt="Rust: no_std" src="https://img.shields.io/badge/rust-no__std-orange.svg">
-  <img alt="Network: none" src="https://img.shields.io/badge/network-none-green.svg">
+  <a href="https://github.com/raaqimorg/hya/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/raaqimorg/hya/actions/workflows/ci.yml/badge.svg"></a>
+  <a href="LICENSE"><img alt="Code: MIT" src="https://img.shields.io/badge/code-MIT-blue.svg"></a>
 </p>
 
-<p align="center">
-  <a href="#install">Install</a> ·
-  <a href="#usage">Usage</a> ·
-  <a href="#how-prayer-times-are-calculated">How it works</a> ·
-  <a href="#edge-cases-and-how-hya-handles-them">Edge cases</a> ·
-  <a href="#methods">Methods</a> ·
-  <a href="#verification">Verification</a> ·
-  <a href="#contributing">Contributing</a>
-</p>
-
-Islamic prayer times from coordinates alone, with no network. Hard-tested, machine-verified, and matched against official timetables.
-
-Hya comes as a Rust library, a JavaScript package, and the `hya` command. All three run one pure function that reads no clock, file, or network, so it works on a server, in a browser, on a phone, or on a microcontroller. [Verification](#verification) shows how Hya is tested and what Kani proves.
-
-The name comes from the call of the adhan, *ḥayya ʿalā ṣ-ṣalāh*: "come to the prayer".
+Hya computes Islamic prayer times from coordinates alone, with no network. It comes as a Rust library, a JavaScript package, and the `hya` command, and all three run one pure function that reads no clock, file, or network.
 
 | Methods | Countries | Official timetables tested |     Years | Golden cases | Kani proofs |
 | ------: | --------: | -------------------------: | --------: | -----------: | ----------: |
 |      15 |        11 |                          4 | 1900–2100 |          528 |          14 |
 
 <sub>Countries are those whose own authority uses one of Hya's methods (see <a href="#countries">Countries</a>). The four official timetables are Umm al-Qura (Saudi Arabia), MUIS (Singapore), JAKIM (Malaysia), and the Ministry of Awqaf (Jordan).</sub>
+
+## What it does
+
+- **Every daily time.** Fajr, sunrise, Dhuhr, Asr, Maghrib, Isha, midnight, and the last third of the night, for any place and any day from 1900 to 2100.
+- **15 methods.** Four of them are checked against their authority's own timetable, and [Countries](#countries) maps 11 countries to their authority's method.
+- **Anywhere.** The same function runs on a server, in a browser, on a phone, or on a microcontroller.
+- **Machine-verified.** Golden, property, and mutation tests, fuzzing, and 14 Kani proofs cover it ([Verification](#verification)).
 
 ## Install
 
@@ -44,22 +34,7 @@ cargo add hya-engine         # the Rust library
 cargo add hya-countries      # country to method, for the Rust library
 ```
 
-<details>
-<summary><b>Build from source</b></summary>
-<br>
-
-You need [rustup](https://rustup.rs) and [Bun](https://bun.sh) 1.4 or later. `rust-toolchain.toml` pins the Rust version, and rustup installs it on the first build.
-
-```bash
-git clone https://github.com/raaqimorg/hya.git
-cd hya
-bun install
-cargo run -p hya-cli -- --lat 24.7136 --lng 46.6753 --tz Asia/Riyadh
-```
-
-</details>
-
-## Usage
+## Use it
 
 ### Command line
 
@@ -88,21 +63,21 @@ $ hya --next
 Asr 2:51 PM in 1h 23m
 ```
 
-| Flag                | Effect                                                          |
-| ------------------- | ---------------------------------------------------------------- |
-| `--lat`, `--lng`    | The place, in degrees (north/east positive), instead of a saved one |
-| `--tz <zone>`       | Time zone for `--date` and the civil day, e.g. `Asia/Riyadh`     |
-| `--method <id>`     | Use a [method](#methods) by its ID                              |
-| `--country <cc>`    | Use the method of that country's own authority, e.g. `JO`       |
-| `--asr <rule>`      | Asr shadow: `standard` or `hanafi`                               |
-| `--shafaq <glow>`   | Isha glow for the season-adjusted rule: `general`, `red`, or `white` |
-| `--ramadan <a..b>`  | An announced Ramadan, e.g. `2027-02-09..2027-03-10`              |
-| `--clock 24`        | Print `18:46` instead of `6:46 PM`                               |
-| `--date <date>`     | Show another day, e.g. `2027-02-15`                              |
-| `--next`            | Print only the next prayer and the time left                    |
-| `--json`            | Print a machine-readable snapshot, for status bars and scripts  |
-| `--save`            | Keep this run's flags as defaults (otherwise they apply once)   |
-| `--reset`           | Forget every saved default                                       |
+| Flag               | Effect                                                               |
+| ------------------ | -------------------------------------------------------------------- |
+| `--lat`, `--lng`   | The place, in degrees (north/east positive), instead of a saved one  |
+| `--tz <zone>`      | Time zone for `--date` and the civil day, e.g. `Asia/Riyadh`         |
+| `--method <id>`    | Use a [method](#methods) by its ID                                   |
+| `--country <cc>`   | Use the method of that country's own authority, e.g. `JO`            |
+| `--asr <rule>`     | Asr shadow: `standard` or `hanafi`                                   |
+| `--shafaq <glow>`  | Isha glow for the season-adjusted rule: `general`, `red`, or `white` |
+| `--ramadan <a..b>` | An announced Ramadan, e.g. `2027-02-09..2027-03-10`                  |
+| `--clock 24`       | Print `18:46` instead of `6:46 PM`                                   |
+| `--date <date>`    | Show another day, e.g. `2027-02-15`                                  |
+| `--next`           | Print only the next prayer and the time left                         |
+| `--json`           | Print a machine-readable snapshot, for status bars and scripts       |
+| `--save`           | Keep this run's flags as defaults (otherwise they apply once)        |
+| `--reset`          | Forget every saved default                                           |
 
 Times go to stdout and notes to stderr, so `hya | …` receives only the times. Colour is off in a pipe and when `NO_COLOR` is set.
 
@@ -179,40 +154,6 @@ Each time then needs its altitude:
 $$h_\text{Asr} = \operatorname{arccot}\big(k + \tan\lvert\varphi - \delta\rvert\big)$$
 
 - **Night marks:** the night runs from Maghrib to the next day's Fajr. Midnight is halfway through it, and the last third begins two thirds of the way through, each rounded to the nearest minute. Both are absent (`None` in Rust, `null` in JavaScript) when the next day has no Fajr.
-
-## How Hya does it
-
-```mermaid
-flowchart TD
-    input["date + coordinates + parameters<br/>(validated types)"] --> sun["sun's declination and equation of time"]
-    sun --> first["first pass: solve each time from a fixed guess"]
-    first --> second["second pass: recompute the sun at each first-pass time"]
-    second --> polar{"do sunrise and<br/>sunset exist?"}
-    polar -->|no| e1["PolarDayOrNight"]
-    polar -->|yes| twilight["Fajr and Isha:<br/>twilight length, bounded by the high-latitude rule"]
-    twilight --> isha["Isha by interval: Maghrib + minutes,<br/>the Ramadan interval on Ramadan dates"]
-    isha --> minutes["to UTC minutes: round (nearest or up),<br/>then whole-minute adjustments"]
-    minutes --> order{"fajr, sunrise, dhuhr, asr,<br/>maghrib, isha in order?"}
-    order -->|no| e2["OutOfOrder"]
-    order -->|yes| out["PrayerTimes<br/>UTC instants + notes"]
-```
-
-**The engine is a pure function.** `compute(date, coordinates, parameters)` returns `Result<PrayerTimes, ComputeError>`. It never reads a clock, a file, the network, a time zone database, or a global. The date is an input, so the caller decides what "today" is. The results are UTC instants, and the caller converts them to local time: the CLI uses `jiff`, and the JS package returns `Date`s. The same inputs give the same outputs on every platform, because the maths is `libm`, not the platform's.
-
-**Two passes, not one.** The sun moves during the day, so its position at noon is not its position at dawn. The first pass solves every time with the sun's position at a fixed guess (5:00 for Fajr, 18:00 for Isha, and so on). The second pass recomputes the sun at each first-pass time and solves again. The error after the second pass is far below a minute.
-
-**A method is only a preset.** One engine computes every method. A method is a set of `Parameters`: the Fajr angle, an Isha angle or interval, the Asr factor, the Dhuhr and Maghrib rules, the high-latitude rule, the rounding, and minute adjustments. You can change any parameter.
-
-**Only the place is required.** Everything else has a default:
-
-| Setting            | Default                                                                |
-| ------------------ | ---------------------------------------------------------------------- |
-| Method             | Umm al-Qura: Fajr 18.5°, Isha 90 minutes after Maghrib, 120 in Ramadan |
-| Asr                | Standard (shadow factor 1)                                             |
-| High-latitude rule | Recommended: a seventh of the night above 48°, half of the night below |
-| Elevation          | Sea level                                                              |
-
-**Invalid states cannot be represented.** `Latitude`, `Longitude`, `Elevation`, `TwilightAngle`, `IshaInterval`, `MinuteAdjustment`, and `Date` have private fields. The only way to make one is a constructor that rejects NaN, infinity, and out-of-range values. Errors are typed enums, never strings or panics. A `PrayerTimes` value can only come from `compute`, so its times are always in daily order. The JS package mirrors this with branded `number`s.
 
 ## Edge cases and how Hya handles them
 
@@ -334,23 +275,23 @@ A latitude of 91°, a NaN longitude, a 31 February, a year outside 1900–2100, 
 
 ## Methods
 
-| Method                   | ID                       | Fajr  | Isha                       | Notes                                                       | Checked against           |
-| ------------------------ | ------------------------ | ----: | -------------------------- | ----------------------------------------------------------- | ------------------------- |
-| Umm al-Qura (default)    | `umm_al_qura`            | 18.5° | 90 min; 120 in Ramadan     | rounds up, sunrise down                                     | **official calculator**   |
-| Muslim World League      | `muslim_world_league`    |   18° | 17°                        |                                                             | adhan-js                  |
-| Egyptian                 | `egyptian`               | 19.5° | 17.5°                      |                                                             | adhan-js                  |
-| Karachi                  | `karachi`                |   18° | 18°                        |                                                             | adhan-js                  |
-| ISNA (North America)     | `north_america`          |   15° | 15°                        |                                                             | adhan-js                  |
-| Dubai                    | `dubai`                  | 18.2° | 18.2°                      | sunrise −3, Dhuhr, Asr, Maghrib +3                          | adhan-js                  |
-| Kuwait                   | `kuwait`                 |   18° | 17.5°                      |                                                             | adhan-js                  |
-| Qatar                    | `qatar`                  |   18° | 90 min                     |                                                             | adhan-js                  |
-| Singapore (MUIS)         | `singapore`              |   20° | 18°                        | rounds up                                                   | **MUIS timetable**        |
-| Türkiye (Diyanet)        | `turkey`                 |   18° | 17°                        | sunrise −7, Dhuhr +5, Asr +4, Maghrib +7                    | adhan-js; Diyanet locally |
-| Tehran                   | `tehran`                 | 17.7° | 14°                        | Maghrib at 4.5°                                             | adhan-js                  |
-| Moonsighting Committee   | `moonsighting_committee` |   18° | 18°                        | season-adjusted twilight; Dhuhr +5, Maghrib +3              | adhan-js                  |
-| Malaysia (JAKIM)         | `malaysia`               |   18° | 18°                        | Dhuhr after the limb, rounds up, sunrise down               | **JAKIM e-solat**         |
-| Malaysia, Kelantan       | `malaysia_kelantan`      |   18° | 17°                        | as Malaysia                                                 | **JAKIM e-solat**         |
-| Jordan (Awqaf)           | `jordan`                 |   18° | 18°                        | sunrise −7, Maghrib +6                                      | **Ministry of Awqaf**     |
+| Method                 | ID                       |  Fajr | Isha                   | Notes                                          | Checked against           |
+| ---------------------- | ------------------------ | ----: | ---------------------- | ---------------------------------------------- | ------------------------- |
+| Umm al-Qura (default)  | `umm_al_qura`            | 18.5° | 90 min; 120 in Ramadan | rounds up, sunrise down                        | **official calculator**   |
+| Muslim World League    | `muslim_world_league`    |   18° | 17°                    |                                                | adhan-js                  |
+| Egyptian               | `egyptian`               | 19.5° | 17.5°                  |                                                | adhan-js                  |
+| Karachi                | `karachi`                |   18° | 18°                    |                                                | adhan-js                  |
+| ISNA (North America)   | `north_america`          |   15° | 15°                    |                                                | adhan-js                  |
+| Dubai                  | `dubai`                  | 18.2° | 18.2°                  | sunrise −3, Dhuhr, Asr, Maghrib +3             | adhan-js                  |
+| Kuwait                 | `kuwait`                 |   18° | 17.5°                  |                                                | adhan-js                  |
+| Qatar                  | `qatar`                  |   18° | 90 min                 |                                                | adhan-js                  |
+| Singapore (MUIS)       | `singapore`              |   20° | 18°                    | rounds up                                      | **MUIS timetable**        |
+| Türkiye (Diyanet)      | `turkey`                 |   18° | 17°                    | sunrise −7, Dhuhr +5, Asr +4, Maghrib +7       | adhan-js; Diyanet locally |
+| Tehran                 | `tehran`                 | 17.7° | 14°                    | Maghrib at 4.5°                                | adhan-js                  |
+| Moonsighting Committee | `moonsighting_committee` |   18° | 18°                    | season-adjusted twilight; Dhuhr +5, Maghrib +3 | adhan-js                  |
+| Malaysia (JAKIM)       | `malaysia`               |   18° | 18°                    | Dhuhr after the limb, rounds up, sunrise down  | **JAKIM e-solat**         |
+| Malaysia, Kelantan     | `malaysia_kelantan`      |   18° | 17°                    | as Malaysia                                    | **JAKIM e-solat**         |
+| Jordan (Awqaf)         | `jordan`                 |   18° | 18°                    | sunrise −7, Maghrib +6                         | **Ministry of Awqaf**     |
 
 Any method can use any high-latitude rule. With the season-adjusted rule, Isha follows the red twilight (Shafiʿi, Maliki, Hanbali), the white (Hanafi), or the Moonsighting Committee's blend of the two (the default).
 
@@ -402,22 +343,41 @@ Prayer times are a matter of worship, so a wrong minute matters. Several indepen
 | Lints               | `unsafe` forbidden; clippy pedantic and restriction lints: no `as`, no unchecked arithmetic, no indexing, no float `==`, no `#[allow]`                      | `Cargo.toml`                                                                            |
 | JS properties       | fast-check over the compiled WebAssembly, including "only `PrayerTimesError` ever escapes"                                                                  | `packages/js/test/`                                                                     |
 
-<details>
-<summary><b>Limits</b></summary>
-<br>
+## How it works
 
-- **Floating-point astronomy cannot be proven correct.** Kani proves the integer and date logic for all inputs: calendar conversion, the Ramadan lookup, announcement validation, the bounded types, and instant conversion. Golden, property, and metamorphic tests cover the trigonometry; no proof does.
-- **Most methods are checked against adhan-js, not against their authority.** Egypt, Karachi, ISNA, Dubai, Kuwait, Qatar, Tehran, Türkiye, and the Moonsighting Committee are not yet checked against an official timetable. Jordan's check covers only the last two months of 2026.
-- **adhan-js is not an observatory either.** Agreement with it within a minute is the bar that the major apps use. Where adhan-js is off, as with its winter Asr above 50°, Asr is checked against the exact definition instead.
-- **Umm al-Qura is a published calendar.** The table reproduces ICU's copy of it. An official correction means regenerating the table.
-- **Miri and loom add little here.** There is no `unsafe` code for Miri to check, and no shared mutable state for loom. The concurrency tests guard against that changing.
-- **Asr near the polar circles.** When the noon sun barely clears the horizon (above about 66.5°, a week or so before and after polar night), the Asr shadow condition is met only at noon itself. `compute` then returns `Undefined(Asr)` for the whole day, as it does for polar night.
-- **Ramadan by solar day.** The date passed to `compute` chooses the Ramadan interval. In the UTC+13 and UTC+14 zones, that is the solar day, a civil day behind, so the 120-minute Isha starts and ends one evening late there.
-- **Dates are limited to 1900–2100**, the range of the Ramadan table and of the solar model's accuracy.
+```mermaid
+flowchart TD
+    input["date + coordinates + parameters<br/>(validated types)"] --> sun["sun's declination and equation of time"]
+    sun --> first["first pass: solve each time from a fixed guess"]
+    first --> second["second pass: recompute the sun at each first-pass time"]
+    second --> polar{"do sunrise and<br/>sunset exist?"}
+    polar -->|no| e1["PolarDayOrNight"]
+    polar -->|yes| twilight["Fajr and Isha:<br/>twilight length, bounded by the high-latitude rule"]
+    twilight --> isha["Isha by interval: Maghrib + minutes,<br/>the Ramadan interval on Ramadan dates"]
+    isha --> minutes["to UTC minutes: round (nearest or up),<br/>then whole-minute adjustments"]
+    minutes --> order{"fajr, sunrise, dhuhr, asr,<br/>maghrib, isha in order?"}
+    order -->|no| e2["OutOfOrder"]
+    order -->|yes| out["PrayerTimes<br/>UTC instants + notes"]
+```
 
-</details>
+**The engine is a pure function.** `compute(date, coordinates, parameters)` returns `Result<PrayerTimes, ComputeError>`. It never reads a clock, a file, the network, a time zone database, or a global. The date is an input, so the caller decides what "today" is. The results are UTC instants, and the caller converts them to local time: the CLI uses `jiff`, and the JS package returns `Date`s. The same inputs give the same outputs on every platform, because the maths is `libm`, not the platform's.
 
-## Layout
+**Two passes, not one.** The sun moves during the day, so its position at noon is not its position at dawn. The first pass solves every time with the sun's position at a fixed guess (5:00 for Fajr, 18:00 for Isha, and so on). The second pass recomputes the sun at each first-pass time and solves again. The error after the second pass is far below a minute.
+
+**A method is only a preset.** One engine computes every method. A method is a set of `Parameters`: the Fajr angle, an Isha angle or interval, the Asr factor, the Dhuhr and Maghrib rules, the high-latitude rule, the rounding, and minute adjustments. You can change any parameter.
+
+**Only the place is required.** Everything else has a default:
+
+| Setting            | Default                                                                |
+| ------------------ | ---------------------------------------------------------------------- |
+| Method             | Umm al-Qura: Fajr 18.5°, Isha 90 minutes after Maghrib, 120 in Ramadan |
+| Asr                | Standard (shadow factor 1)                                             |
+| High-latitude rule | Recommended: a seventh of the night above 48°, half of the night below |
+| Elevation          | Sea level                                                              |
+
+**Invalid states cannot be represented.** `Latitude`, `Longitude`, `Elevation`, `TwilightAngle`, `IshaInterval`, `MinuteAdjustment`, and `Date` have private fields. The only way to make one is a constructor that rejects NaN, infinity, and out-of-range values. Errors are typed enums, never strings or panics. A `PrayerTimes` value can only come from `compute`, so its times are always in daily order. The JS package mirrors this with branded `number`s.
+
+The repo holds these parts:
 
 ```mermaid
 flowchart LR
@@ -436,68 +396,73 @@ flowchart LR
     fuzz --> core
 ```
 
-| Part                                              | Role                                                                                        | Built with              |
-| ------------------------------------------------- | ------------------------------------------------------------------------------------------- | ----------------------- |
-| [`crates/engine`](crates/engine/src/lib.rs)       | The calculation: pure, `no_std`, no I/O, no clock, no allocation                            | Rust, libm              |
-| [`crates/countries`](crates/countries/src/lib.rs) | Country to method, where the country's own authority has one                                | Rust, `no_std`          |
-| [`crates/wasm`](crates/wasm/src/lib.rs)           | WebAssembly bindings: numbers in, numbers out                                               | Rust, wasm-bindgen      |
-| [`packages/js`](packages/js/src/index.ts)         | `@raaqimorg/hya`: the TypeScript API, with the WebAssembly inlined and branded inputs       | TypeScript, Bun         |
-| [`apps/cli`](apps/cli/src/main.rs)                | `hya`: prints the day's times; asks for your place once, and `--save` keeps defaults        | Rust, clap, jiff        |
-| [`apps/menubar`](apps/menubar/Sources/Hya)        | `Hya.app`: macOS menu bar app; spawns the bundled CLI and reads its `--json`                | Swift, SwiftUI          |
-| [`fuzz/`](fuzz/fuzz_targets/compute.rs)           | cargo-fuzz target, in its own workspace                                                     | Rust nightly, libFuzzer |
-| [`fixtures/`](fixtures/)                          | adhan-js reference outputs; `official/` holds the authorities' own timetables               | JSON                    |
-| [`scripts/`](scripts/)                            | Fixture and Ramadan-table generators, the official-timetable fetcher, and the release check | Bun                     |
-| [`assets/icon/`](assets/icon/)                    | The Hya mark; source for `apps/menubar`'s `AppIcon.icns`                                    | SVG                     |
+| Part                                              | Role                                                                                        |
+| ------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| [`crates/engine`](crates/engine/src/lib.rs)       | The calculation: pure, `no_std`, no I/O, no clock, no allocation                            |
+| [`crates/countries`](crates/countries/src/lib.rs) | Country to method, where the country's own authority has one                                |
+| [`crates/wasm`](crates/wasm/src/lib.rs)           | WebAssembly bindings: numbers in, numbers out                                               |
+| [`packages/js`](packages/js/src/index.ts)         | `@raaqimorg/hya`: the TypeScript API, with the WebAssembly inlined and branded inputs       |
+| [`apps/cli`](apps/cli/src/main.rs)                | `hya`: prints the day's times; asks for your place once, and `--save` keeps defaults        |
+| [`apps/menubar`](apps/menubar/Sources/Hya)        | `Hya.app`: macOS menu bar app; spawns the bundled CLI and reads its `--json`                |
+| [`fuzz/`](fuzz/fuzz_targets/compute.rs)           | cargo-fuzz target, in its own workspace                                                     |
+| [`fixtures/`](fixtures/)                          | adhan-js reference outputs; `official/` holds the authorities' own timetables               |
+| [`scripts/`](scripts/)                            | Fixture and Ramadan-table generators, the official-timetable fetcher, and the release check |
+| [`assets/icon/`](assets/icon/)                    | The Hya mark; source for `apps/menubar`'s `AppIcon.icns`                                    |
 
 A diagram-first map of how these link together, and how a release reaches a registry, is in [`docs/topology.md`](docs/topology.md). [`AGENTS.md`](AGENTS.md) is the guide for contributors and AI agents, with pointers to the rest of `docs/`.
 
+## Limits
+
+- **Floating-point astronomy cannot be proven correct.** Kani proves the integer and date logic for all inputs: calendar conversion, the Ramadan lookup, announcement validation, the bounded types, and instant conversion. Golden, property, and metamorphic tests cover the trigonometry; no proof does.
+- **Most methods are checked against adhan-js, not against their authority.** Egypt, Karachi, ISNA, Dubai, Kuwait, Qatar, Tehran, Türkiye, and the Moonsighting Committee are not yet checked against an official timetable. Jordan's check covers only the last two months of 2026.
+- **adhan-js is not an observatory either.** Agreement with it within a minute is the bar that the major apps use. Where adhan-js is off, as with its winter Asr above 50°, Asr is checked against the exact definition instead.
+- **Umm al-Qura is a published calendar.** The table reproduces ICU's copy of it. An official correction means regenerating the table.
+- **Miri and loom add little here.** There is no `unsafe` code for Miri to check, and no shared mutable state for loom. The concurrency tests guard against that changing.
+- **Asr near the polar circles.** When the noon sun barely clears the horizon (above about 66.5°, a week or so before and after polar night), the Asr shadow condition is met only at noon itself. `compute` then returns `Undefined(Asr)` for the whole day, as it does for polar night.
+- **Ramadan by solar day.** The date passed to `compute` chooses the Ramadan interval. In the UTC+13 and UTC+14 zones, that is the solar day, a civil day behind, so the 120-minute Isha starts and ends one evening late there.
+- **Dates are limited to 1900–2100.** That is the range of the Ramadan table and of the solar model's accuracy.
+
+## Develop
+
+You need [rustup](https://rustup.rs) and [Bun](https://bun.sh) 1.4 or later. `rust-toolchain.toml` pins the Rust version, and rustup installs it on the first build.
+
+```bash
+git clone https://github.com/raaqimorg/hya.git
+cd hya
+bun install          # also turns on the git hooks
+bun run ci           # format, clippy, Rust tests, no_std build, Ramadan check, JS build, types, and tests
+bun run rust:test    # all Rust tests
+bun run rust:lint    # clippy, strict
+cargo run -p hya-cli -- --lat 24.7136 --lng 46.6753 --tz Asia/Riyadh   # today's times for Riyadh
+```
+
+`bun run deep` runs the slow checks before a release: a million cases for each property, mutation testing, Kani, and fuzzing. It never runs in CI.
+
 ## Contributing
 
-Contributions are welcome. Report bugs and ideas in [GitHub issues](https://github.com/raaqimorg/hya/issues). If a time is wrong for your city, use the **Timetable mismatch** form and link the authority's own timetable.
-
-To change code:
+Report a problem or suggest a change with the [issue forms](https://github.com/raaqimorg/hya/issues/new/choose). To change code:
 
 1. Open an issue.
 2. Fork the repo, and branch off `main`.
 3. Run `bun run ci`.
-4. Open a pull request into `main`, linked to the issue.
+4. Open a pull request into `main`, with `Closes #<issue>` in its description.
 
-[`CONTRIBUTING.md`](.github/CONTRIBUTING.md) gives the full steps, including how to add a method. Good places to start: official timetables for the methods not yet checked against one, and the [methods left out](#methods).
+[`CONTRIBUTING.md`](.github/CONTRIBUTING.md) gives the full steps. [`AGENTS.md`](AGENTS.md) gives the layout and the rules, written for AI agents and useful to anyone.
 
-<details>
-<summary><b>Commands</b></summary>
-<br>
+## Contact
 
-```bash
-# Fast: what CI runs on every push and pull request
-bun run ci                 # format, clippy, Rust tests, no_std build, Ramadan check, JS build, types and tests
-bun run rust:test          # all Rust tests
-bun run rust:lint          # clippy, strict
+[Raaqim](https://raaqim.org) maintains Hya.
 
-# Deep: slow, on demand, never in CI (also: Actions -> deep -> Run workflow)
-bun run deep               # everything below except coverage; run it before a release
-bun run deep:properties    # 1,000,000 cases per property
-bun run deep:mutants       # mutation testing; add -- -f <file> for one file
-bun run deep:kani          # formal verification (needs `cargo install kani-verifier && cargo kani setup`)
-bun run deep:fuzz          # 10 minutes of fuzzing; FUZZ_SECONDS changes it (needs nightly and cargo-fuzz)
-bun run deep:coverage      # HTML coverage report (needs cargo-llvm-cov)
-
-# Data and releases
-bun run fixtures              # regenerate the adhan-js fixtures
-bun run fixtures:official     # download the official timetables again (network; review the diff)
-bun run release:check 0.2.0   # before a tag: every version and the changelog agree
-
-# CLI examples
-cargo run -p hya-cli -- --method moonsighting_committee --shafaq red --save   # keep as defaults
-cargo run -p hya-cli -- --country MY                                          # Malaysia's own authority's method
-```
-
-</details>
+| For                                                             | Use                                                                   |
+| --------------------------------------------------------------- | --------------------------------------------------------------------- |
+| A problem or an idea                                            | The [issue forms](https://github.com/raaqimorg/hya/issues/new/choose) |
+| A security report, kept private ([policy](.github/SECURITY.md)) | **Report a vulnerability** on the repository's Security tab           |
+| Anything else                                                   | contact@raaqim.org                                                    |
 
 ## License
 
-The code and documentation are released under the [MIT license](LICENSE). The code of conduct is adapted from the [Contributor Covenant](https://www.contributor-covenant.org) 2.1. The golden fixtures are generated with [adhan-js](https://github.com/batoulapps/adhan-js) (MIT). The Singapore timetable is from data.gov.sg under the [Singapore Open Data Licence](https://data.gov.sg/open-data-licence). [Raaqim](https://raaqim.org) and the contributors maintain Hya.
+The code is [MIT](LICENSE). [`NOTICE`](NOTICE) lists any third-party material and its terms. The code of conduct is adapted from the [Contributor Covenant](https://www.contributor-covenant.org) 2.1.
 
 <br>
 
-<p align="center" dir="rtl">إِنَّ الصَّلَاةَ كَانَتْ عَلَى الْمُؤْمِنِينَ كِتَابًا مَّوْقُوتًا<br><sub>النساء ١٠٣</sub></p>
+<p align="center" dir="rtl">سُئِلَ رَسُولُ اللَّهِ ﷺ: أَىُّ الْعَمَلِ أَحَبُّ إِلَى اللَّهِ؟ فَقَالَ: «الصَّلاَةُ عَلَى وَقْتِهَا»<br><sub>رواه البخاري (٥٢٧)</sub></p>

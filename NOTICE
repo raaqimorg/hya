@@ -1,0 +1,11 @@
+Hya
+https://github.com/raaqimorg/hya
+
+The code is under the MIT license (see LICENSE).
+
+The golden fixtures in fixtures/ are generated with adhan-js
+(https://github.com/batoulapps/adhan-js), under the MIT license.
+
+The Singapore timetable in fixtures/official/muis-2026.json is from MUIS, published
+on data.gov.sg under the Singapore Open Data Licence
+(https://data.gov.sg/open-data-licence).
