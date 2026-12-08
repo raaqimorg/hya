@@ -51,8 +51,12 @@ jobs:
       - run: bun run --filter @raaqimorg/hya types
       - run: bun run --filter @raaqimorg/hya test
 
+  # macOS-hosted runners are frequently unavailable ("not acquired by Runner even
+  # after multiple attempts"), so this job is best-effort: it never fails the run.
+  # Run `swift build && swift test` in apps/menubar locally after touching it.
   swift:
     runs-on: macos-latest
+    continue-on-error: true
     steps:
       - uses: actions/checkout@v7
       - run: swift build
